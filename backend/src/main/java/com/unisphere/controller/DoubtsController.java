@@ -1,0 +1,24 @@
+package com.unisphere.controller;
+import com.unisphere.repository.Documents;
+import com.unisphere.security.Identity;
+import com.unisphere.service.*;
+import com.unisphere.client.AiServiceClient;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+import com.google.cloud.firestore.FieldValue;
+import java.util.*;
+@RestController @RequestMapping("/api/doubts") public class DoubtsController {
+ private final Documents docs;private final AiServiceClient ai;private final Notifications notifications;
+ public DoubtsController(Documents d,AiServiceClient a,Notifications n){docs=d;ai=a;notifications=n;}
+ @GetMapping public List<Map<String,Object>> list(@RequestParam(defaultValue="")String subject,@RequestParam(defaultValue="false")boolean unresolved){return docs.list("doubts").stream().filter(d->subject.isBlank()||subject.equals(d.get("subject"))).filter(d->!unresolved||!Boolean.TRUE.equals(d.get("resolved"))).toList();}
+ @GetMapping("/{id}") public Map<String,Object> get(@PathVariable String id){var d=docs.get("doubts",id);d.put("answers",docs.list("doubts/"+id+"/answers"));return d;}
+ @PostMapping("/similar") public Map<String,Object> similar(@RequestBody Map<String,Object> input){String q=Input.text(input,"question",5000),s=Input.text(input,"subject",100);var candidates=list(s,false).stream().limit(200).map(d->Map.of("id",d.get("id"),"question",d.get("question"))).toList();return ai.call("/doubts/similar",Map.of("question",q,"subject",s,"candidates",candidates));}
+ @PostMapping @PreAuthorize("hasRole('student')") public Map<String,Object> create(@RequestBody Map<String,Object> input,@AuthenticationPrincipal Identity user){String question=Input.text(input,"question",5000),subject=Input.text(input,"subject",100);var data=new HashMap<String,Object>();data.put("question",question);data.put("subject",subject);data.put("tags",input.getOrDefault("tags",List.of()));data.put("askedBy",user.uid());data.put("status","OPEN");data.put("resolved",false);data.put("answerCount",0);data.put("similarDoubtIds",List.of());return docs.get("doubts",docs.create("doubts",data));}
+ @PostMapping("/{id}/answers") @PreAuthorize("hasRole('faculty')") public Map<String,Object> answer(@PathVariable String id,@RequestBody Map<String,Object> input,@AuthenticationPrincipal Identity user){var doubt=docs.get("doubts",id);String text=Input.text(input,"text",20000);var ref=docs.db.collection("doubts").document(id);var answer=ref.collection("answers").document();Documents.await(docs.db.runTransaction(t->{t.get(ref).get();t.create(answer,Map.of("text",text,"authorId",user.uid(),"authorRole","faculty","votes",List.of(),"accepted",false,"createdAt",com.google.cloud.Timestamp.now()));t.update(ref,Map.of("status","ANSWERED","answerCount",FieldValue.increment(1)));return null;}));notifications.send(String.valueOf(doubt.get("askedBy")),"Faculty answered your doubt","Open the doubt to read the answer","doubts");return docs.get("doubts/"+id+"/answers",answer.getId());}
+ @PostMapping("/{id}/answers/{answerId}/like") public Map<String,Object> like(@PathVariable String id,@PathVariable String answerId,@AuthenticationPrincipal Identity user){Documents.validId(id);docs.update("doubts/"+id+"/answers",answerId,Map.of("votes",FieldValue.arrayUnion(user.uid())));return docs.get("doubts/"+id+"/answers",answerId);}
+ @PostMapping("/{id}/answers/{answerId}/accept") public Map<String,Object> accept(@PathVariable String id,@PathVariable String answerId,@AuthenticationPrincipal Identity user){var d=docs.get("doubts",id);if(!user.uid().equals(d.get("askedBy")))throw new ResponseStatusException(HttpStatus.FORBIDDEN);docs.get("doubts/"+id+"/answers",answerId);var batch=docs.db.batch();for(var a:docs.list("doubts/"+id+"/answers"))batch.update(docs.db.collection("doubts").document(id).collection("answers").document(String.valueOf(a.get("id"))),"accepted",answerId.equals(a.get("id")));batch.update(docs.db.collection("doubts").document(id),Map.of("resolved",true,"acceptedAnswerId",answerId));Documents.await(batch.commit());return get(id);}
+ @PostMapping("/{id}/help") public Map<String,Object> help(@PathVariable String id){var d=docs.get("doubts",id);var answers=new ArrayList<Map<String,Object>>();for(var candidate:list(String.valueOf(d.get("subject")),false)){Object accepted=candidate.get("acceptedAnswerId");if(accepted!=null){var a=docs.get("doubts/"+candidate.get("id")+"/answers",String.valueOf(accepted));answers.add(Map.of("doubtId",candidate.get("id"),"question",candidate.get("question"),"answer",a.get("text")));}if(answers.size()>=20)break;}return ai.call("/doubts/help",Map.of("question",d.get("question"),"subject",d.get("subject"),"accepted_answers",answers));}
+}

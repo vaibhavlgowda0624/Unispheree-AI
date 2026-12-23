@@ -1,0 +1,7 @@
+DBMS: Study note 3
+
+Normalization decomposes relations according to functional dependencies.
+
+Transactions provide atomicity consistency isolation and durability. B tree indexes organize keys to accelerate ordered searches. Joins combine rows using a specified matching condition. Primary keys uniquely identify relational rows. Foreign keys preserve referential integrity between related tables.
+
+When studying this idea, I start with a small example and identify the input, the operation, and the output. Next I check the assumptions that make the statement true, because an example without its assumptions can be misleading. I compare the result with a related concept, then work through a counterexample to see where the rule stops applying. For an exam answer I would define the term, explain the mechanism, and include one concrete consequence. This makes the note useful when I revisit it after a few days instead of relying on a memorized phrase. I finally check the terminology against the worked steps, since a correct definition is only useful when it predicts the behavior of a real example. Normalization decomposes relations according to functional dependencies.

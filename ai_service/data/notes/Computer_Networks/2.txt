@@ -1,0 +1,7 @@
+Computer Networks: Study note 2
+
+UDP transmits datagrams without guaranteeing delivery.
+
+IP routes packets between networks using addresses. DNS maps domain names to resource records. TLS authenticates endpoints and encrypts transported data. Congestion control adjusts sending rate to network conditions. TCP provides reliable ordered delivery of a byte stream.
+
+When studying this idea, I start with a small example and identify the input, the operation, and the output. Next I check the assumptions that make the statement true, because an example without its assumptions can be misleading. I compare the result with a related concept, then work through a counterexample to see where the rule stops applying. For an exam answer I would define the term, explain the mechanism, and include one concrete consequence. This makes the note useful when I revisit it after a few days instead of relying on a memorized phrase. I finally check the terminology against the worked steps, since a correct definition is only useful when it predicts the behavior of a real example. UDP transmits datagrams without guaranteeing delivery.

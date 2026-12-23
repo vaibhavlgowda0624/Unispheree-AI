@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function member() { return signedIn() && role() in ['student', 'faculty', 'admin', 'superadmin']; }
+    function admin() { return signedIn() && role() in ['admin', 'superadmin']; }
+    function faculty() { return signedIn() && role() == 'faculty'; }
+    function owner(uid) { return member() && request.auth.uid == uid; }
+    function clubAdmin(clubId) {
+      return member() && get(/databases/$(database)/documents/clubs/$(clubId)).data.adminUid == request.auth.uid;
+    }
+    // Backend-only mutations prevent bypass of role changes, scans, approval,
+    // timestamps, counters, notifications and accepted-answer transitions.
+    // Admin SDK bypasses these rules. Backend authorization is not optional.
+    match /{document=**} { allow write: if false; }
+    match /users/{uid} { allow read: if owner(uid) || admin(); }
+    match /events/{id} { allow read: if member(); }
+    match /clubs/{id} { allow read: if member(); }
+    match /notices/{id} { allow read: if member(); }
+    match /memberships/{id} {
+      allow read: if owner(resource.data.userId) || admin() || clubAdmin(resource.data.clubId);
+    }
+    match /notes/{id} {
+      allow read: if owner(resource.data.ownerId) || admin()
+        || (member() && resource.data.visibility == 'campus' && resource.data.verdict in ['REAL', 'SUSPICIOUS'])
+        || (faculty() && resource.data.reviewWarning == true);
+    }
+    match /assignments/{id} { allow read: if member(); }
+    match /submissions/{id} {
+      allow read: if owner(resource.data.studentId) || admin()
+        || (faculty() && get(/databases/$(database)/documents/assignments/$(resource.data.assignmentId)).data.ownerId == request.auth.uid);
+    }
+    match /lost_items/{id} { allow read: if member(); }
+    match /found_items/{id} { allow read: if member(); }
+    match /matches/{id} {
+      allow read: if admin()
+        || owner(get(/databases/$(database)/documents/lost_items/$(resource.data.lostItemId)).data.ownerId)
+        || owner(get(/databases/$(database)/documents/found_items/$(resource.data.foundItemId)).data.ownerId);
+    }
+    match /claims/{id} { allow read: if owner(resource.data.claimantId) || owner(resource.data.itemOwnerId) || admin(); }
+    match /doubts/{id} {
+      allow read: if member();
+      match /answers/{answerId} { allow read: if member(); }
+    }
+    match /similarityReports/{id} { allow read: if owner(resource.data.ownerId) || faculty() || admin(); }
+    match /reports/{id} { allow read: if owner(resource.data.userId) || faculty() || admin(); }
+    match /notifications/{id} { allow read: if owner(resource.data.userId); }
+    match /studyPlans/{id} { allow read: if owner(resource.data.ownerId); }
+    match /flashcards/{id} { allow read: if owner(resource.data.ownerId); }
+    match /club_gallery/{id} { allow read: if member(); }
+    match /club_posts/{id} { allow read: if member(); }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "integrity": {
+    "accuracy": 0.9978354978354979,
+    "precision": 0.995260663507109,
+    "recall": 1.0,
+    "f1": 0.997624703087886,
+    "roc_auc": 0.9999999999999999,
+    "confusion_matrix": [
+      [
+        251,
+        1
+      ],
+      [
+        0,
+        210
+      ]
+    ],
+    "hard_fake_recall": 1.0,
+    "sections": 462,
+    "real_sections": 210,
+    "fake_sections": 252
+  },
+  "limitations": [
+    "Corpus notes use shared explanatory templates rather than fully independent handwritten notes.",
+    "Real sections are strongly overlapping 900-character windows from 42 source notes.",
+    "Synthetic fake classification is not a real-world validity estimate."
+  ],
+  "subject": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0
+  },
+  "summarizer": {
+    "weak_supervision_sentences": 476,
+    "heldout_notes": 8,
+    "trained": {
+      "rouge1": 0.11614583742532926,
+      "rougeL": 0.11183549259774306
+    },
+    "lead": {
+      "rouge1": 0.3279349219751696,
+      "rougeL": 0.2700339306376458
+    }
+  }
+}

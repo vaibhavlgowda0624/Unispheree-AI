@@ -1,0 +1,111 @@
+{
+  "name": "Unisphere AI",
+  "android_package": "com.unisphere.app",
+  "timezone": "Asia/Kolkata",
+  "roles": [
+    "student",
+    "faculty",
+    "admin",
+    "superadmin"
+  ],
+  "subjects": [
+    "Python Programming",
+    "DBMS",
+    "Operating Systems",
+    "Data Structures",
+    "Computer Networks",
+    "Machine Learning"
+  ],
+  "integrity_extra_subjects": [
+    "Mathematics"
+  ],
+  "ports": {
+    "backend": 8080,
+    "ai": 8000,
+    "web": 3000,
+    "auth": 9099,
+    "firestore": 8085,
+    "emulator_ui": 4000,
+    "hub": 4400,
+    "logging": 4500
+  },
+  "thresholds": {
+    "t_match": 0.4,
+    "t_dup": 0.5,
+    "t_real_p": 0.55,
+    "t_susp_p": 0.3,
+    "t_real_score": 55,
+    "forced_fake_cap": 34,
+    "top_n": 3,
+    "summary_k": 6,
+    "t_wait_hours": 24,
+    "sentence_match": 0.55,
+    "max_refs": 10,
+    "llm_candidate_min": 0.25,
+    "llm_duplicate_min": 0.7
+  },
+  "uploads": {
+    "max_bytes": 52428800,
+    "document_extensions": [
+      "pdf",
+      "doc",
+      "docx",
+      "txt",
+      "md",
+      "py"
+    ],
+    "image_extensions": [
+      "jpg",
+      "jpeg",
+      "png",
+      "webp"
+    ]
+  },
+  "groq": {
+    "url": "https://api.groq.com/openai/v1/chat/completions",
+    "fast_model": "openai/gpt-oss-20b",
+    "smart_model": "openai/gpt-oss-120b",
+    "timeout_seconds": 15,
+    "retries": 2
+  },
+  "collections": [
+    "users",
+    "events",
+    "clubs",
+    "memberships",
+    "notes",
+    "assignments",
+    "submissions",
+    "lost_items",
+    "found_items",
+    "matches",
+    "claims",
+    "doubts",
+    "similarityReports",
+    "reports",
+    "notifications",
+    "studyPlans",
+    "flashcards",
+    "club_gallery",
+    "club_posts",
+    "notices"
+  ],
+  "ai_limits": {
+    "max_text_chars": 100000,
+    "max_question_chars": 5000,
+    "max_candidates": 200,
+    "max_top_n": 20,
+    "max_extracted_chars": 2000000,
+    "max_pdf_pages": 500,
+    "max_docx_expanded_bytes": 104857600,
+    "max_zip_entries": 2000,
+    "max_prompt_chars": 16000,
+    "max_response_bytes": 65536,
+    "cache_entries": 128,
+    "cache_ttl_seconds": 300,
+    "max_backoff_seconds": 5,
+    "llm_candidates": 5,
+    "json_body_bytes": 2097152,
+    "multipart_overhead_bytes": 1048576
+  }
+}

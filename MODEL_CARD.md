@@ -1,0 +1,11 @@
+# Model card: current synthetic evaluation
+
+Reproduce with `python -m ai_service.training.train` from the repository root using the AI virtual environment. Fixed seed: 42. The corpus contains 42 source notes of 173-186 words across seven subjects. Each note combines subject facts with shared explanatory prose; these are not independently handwritten. Five highly overlapping ~900-character windows per note yield 210 real sections. Six of twelve synthetic fake families are used for each note, rotating across notes, yielding 252 fake sections. All twelve families appear. GroupKFold keeps each note and its derived sections together.
+
+The integrity classifier uses word TF-IDF (1-2 grams), character TF-IDF (3-5 grams), 19 named stylometric features and class-balanced LogisticRegression. Five-fold grouped results on 462 synthetic sections: accuracy 0.997835, precision 0.995261, recall 1.0, F1 0.997625, ROC-AUC 1.0, confusion [[251,1],[0,210]], hard-fake recall 1.0. Overlapping source windows and shared templates make these scores an optimistic synthetic benchmark, not evidence of natural student-note performance.
+
+The calibrated character-ngram LinearSVC subject tagger scored accuracy 1.0 and macro-F1 1.0 in three-fold cross-validation on the same template-heavy note corpus. Mathematics is excluded from the six output classes. This is not independent field validation.
+
+The HistGradientBoostingRegressor sentence ranker trained on 476 TextRank weak labels. Eight held-out notes were compared with manually written short reference summaries. Mean ROUGE-1 F1: trained 0.116146, lead baseline 0.327935. Mean ROUGE-L F1: trained 0.111835, lead baseline 0.270034. The trained ranker underperforms the lead baseline; this result has not been tuned away. References are brief and restricted to the synthetic corpus.
+
+Limitations: no natural student submissions, synthetic/repetitive fake data, strongly overlapping real sections, lexical overlap misses paraphrases, and optional Groq judgments are advisory. The classifier cannot establish plagiarism, authorship or academic quality. Faculty must make the final decision. Full measured values are in `ai_service/models/nlp/metrics.json`.
